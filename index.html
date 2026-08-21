@@ -1,255 +1,496 @@
-```html
 <!DOCTYPE html>
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>MBTI 포켓몬 매칭</title>
+  <title>흑백 요리사 - 재료 조합 요리 연구소</title>
   <style>
     :root {
-      --bg-color: #000000;
-      --card-bg: #121212;
-      --pink: #FF007F;
-      --mint: #00F5D4;
-      --text-white: #FFFFFF;
+      --bg-dark: #121212;
+      --card-dark: #1e1e1e;
+      --border-dark: #333333;
+      --text-white: #ffffff;
+      --text-gray: #aaaaaa;
+      --accent-white: #ffffff;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
 
     body {
-      background-color: var(--bg-color);
+      background-color: var(--bg-dark);
       color: var(--text-white);
       display: flex;
       justify-content: center;
-      align-items: center;
+      padding: 40px 20px;
       min-height: 100vh;
-      padding: 20px;
     }
 
     .container {
-      background-color: var(--card-bg);
       width: 100%;
-      max-width: 500px;
-      padding: 30px 24px;
-      border-radius: 28px;
-      border: 3px solid var(--pink);
-      box-shadow: 0 0 25px rgba(255, 0, 127, 0.4);
+      max-width: 800px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    /* Header */
+    header {
       text-align: center;
+      border-bottom: 2px solid var(--border-dark);
+      padding-bottom: 24px;
     }
 
     h1 {
-      font-size: 2.2rem;
+      font-size: 2.5rem;
       font-weight: 900;
-      color: var(--mint);
-      text-shadow: 0 0 10px rgba(0, 245, 212, 0.6);
+      letter-spacing: -1px;
       margin-bottom: 12px;
-      word-break: keep-all;
+      text-transform: uppercase;
     }
 
-    p.subtitle {
+    .subtitle {
       font-size: 1.2rem;
-      color: var(--text-white);
-      margin-bottom: 30px;
-      font-weight: 600;
+      color: var(--text-gray);
     }
 
-    /* MBTI 그리드 스타일 */
-    .mbti-grid {
+    .counter {
+      margin-top: 10px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: #fff;
+    }
+
+    /* Ingredient Grid */
+    .ingredient-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 16px;
     }
 
-    .mbti-btn {
-      background-color: #000000;
-      border: 2px solid var(--mint);
-      border-radius: 16px;
-      padding: 16px 0;
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--mint);
+    .ingredient-btn {
+      background-color: var(--card-dark);
+      border: 2px solid var(--border-dark);
+      border-radius: 12px;
+      padding: 20px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
       cursor: pointer;
       transition: all 0.2s ease;
-    }
-
-    .mbti-btn:hover {
-      background-color: var(--pink);
       color: var(--text-white);
-      border-color: var(--pink);
-      transform: translateY(-3px);
-      box-shadow: 0 0 15px rgba(255, 0, 127, 0.8);
     }
 
-    /* 결과 카드 스타일 */
-    .result-card {
-      display: none;
-      animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    .ingredient-btn .emoji {
+      font-size: 2.2rem;
     }
 
-    .mbti-badge {
-      display: inline-block;
-      background-color: var(--pink);
-      color: var(--text-white);
-      font-weight: 900;
-      padding: 6px 18px;
-      border-radius: 50px;
-      font-size: 1.3rem;
-      margin-bottom: 15px;
-      box-shadow: 0 0 10px rgba(255, 0, 127, 0.5);
+    .ingredient-btn .name {
+      font-size: 1.1rem;
+      font-weight: 700;
     }
 
-    .pokemon-emoji {
-      font-size: 6.5rem;
-      margin: 10px 0;
-      line-height: 1;
-      filter: drop-shadow(0 0 15px rgba(0, 245, 212, 0.4));
+    .ingredient-btn:hover {
+      border-color: var(--text-white);
     }
 
-    .pokemon-name {
-      font-size: 2.3rem;
-      font-weight: 900;
-      color: var(--mint);
-      margin-bottom: 20px;
-      text-shadow: 0 0 8px rgba(0, 245, 212, 0.5);
+    .ingredient-btn.selected {
+      background-color: var(--text-white);
+      color: var(--bg-dark);
+      border-color: var(--text-white);
     }
 
-    .reason-box {
-      background-color: #1A1A1A;
-      border-radius: 18px;
-      padding: 22px;
-      text-align: left;
-      font-size: 1.15rem;
-      line-height: 1.6;
-      color: #E0E0E0;
-      margin-bottom: 20px;
-      border: 2px solid var(--pink);
-      word-break: keep-all;
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      justify-content: center;
     }
 
-    .match-box {
-      background-color: #000000;
-      border: 2px solid var(--mint);
-      padding: 16px;
-      border-radius: 16px;
+    .submit-btn {
+      background-color: var(--text-white);
+      color: var(--bg-dark);
+      border: none;
+      padding: 16px 40px;
       font-size: 1.2rem;
       font-weight: 800;
-      color: var(--mint);
-      margin-bottom: 28px;
+      border-radius: 30px;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.2s ease;
     }
 
-    .match-box span {
-      color: var(--pink);
+    .submit-btn:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+
+    .submit-btn:not(:disabled):active {
+      transform: scale(0.98);
+    }
+
+    /* Result View */
+    .result-section {
+      display: none;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .result-card {
+      background-color: var(--card-dark);
+      border: 2px solid var(--text-white);
+      border-radius: 16px;
+      padding: 28px;
+    }
+
+    .result-card.pairing {
+      border: 1px dashed var(--text-gray);
+      background-color: #161616;
+    }
+
+    .badge {
+      display: inline-block;
+      background-color: var(--text-white);
+      color: var(--bg-dark);
+      font-size: 0.9rem;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+    }
+
+    .badge.pairing-badge {
+      background-color: transparent;
+      color: var(--text-white);
+      border: 1px solid var(--text-white);
+    }
+
+    .dish-header {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .dish-emoji {
+      font-size: 3.5rem;
+    }
+
+    .dish-title {
+      font-size: 1.8rem;
+      font-weight: 800;
+    }
+
+    .recipe-steps {
+      color: #dddddd;
+      font-size: 1.1rem;
+      line-height: 1.7;
+      margin-top: 12px;
+      padding-left: 20px;
     }
 
     .reset-btn {
-      background-color: var(--pink);
+      background-color: transparent;
       color: var(--text-white);
-      border: none;
-      border-radius: 16px;
-      padding: 18px 0;
-      font-size: 1.3rem;
-      font-weight: 900;
+      border: 2px solid var(--text-white);
+      padding: 16px 40px;
+      font-size: 1.2rem;
+      font-weight: 800;
+      border-radius: 30px;
       cursor: pointer;
-      width: 100%;
-      transition: all 0.2s ease;
-      box-shadow: 0 0 15px rgba(255, 0, 127, 0.5);
+      align-self: center;
+      margin-top: 16px;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .reset-btn:hover {
-      background-color: #E0006F;
-      transform: scale(1.02);
-    }
-
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.9); }
-      to { opacity: 1; transform: scale(1); }
+      background-color: var(--text-white);
+      color: var(--bg-dark);
     }
   </style>
 </head>
 <body>
 
   <div class="container">
-    <!-- 메인 선택 화면 -->
-    <div id="select-screen">
-      <h1>MBTI 포켓몬 찾기</h1>
-      <p class="subtitle">당신의 MBTI 유형을 선택하세요!</p>
-      <div class="mbti-grid" id="mbti-grid"></div>
+    <header>
+      <h1>흑백 요리사</h1>
+      <p class="subtitle">재료를 선택해 나만의 요리를 완성하세요</p>
+      <div class="counter" id="counter">재료를 선택해주세요 (2~3개)</div>
+    </header>
+
+    <!-- Selection Grid -->
+    <div class="ingredient-grid" id="ingredientGrid"></div>
+
+    <div class="action-bar" id="actionBar">
+      <button class="submit-btn" id="submitBtn" disabled>요리 시작하기</button>
     </div>
 
-    <!-- 결과 화면 -->
-    <div id="result-screen" class="result-card">
-      <div class="mbti-badge" id="res-mbti"></div>
-      <div class="pokemon-emoji" id="res-emoji"></div>
-      <div class="pokemon-name" id="res-name"></div>
+    <!-- Result Area -->
+    <div class="result-section" id="resultSection">
       
-      <div class="reason-box" id="res-reason"></div>
-      
-      <div class="match-box">
-        ⚡ 잘 맞는 궁합: <span id="res-match"></span>
+      <!-- Main Dish -->
+      <div class="result-card">
+        <span class="badge">메인 추천 요리</span>
+        <div class="dish-header">
+          <span class="dish-emoji" id="mainEmoji">🍳</span>
+          <h2 class="dish-title" id="mainTitle">요리 이름</h2>
+        </div>
+        <ol class="recipe-steps" id="mainRecipe"></ol>
       </div>
 
-      <button class="reset-btn" onclick="resetPage()">다시 고르기</button>
+      <!-- Pairing Dish -->
+      <div class="result-card pairing">
+        <span class="badge pairing-badge">궁합이 좋은 보조 요리</span>
+        <div class="dish-header">
+          <span class="dish-emoji" id="pairEmoji">🥗</span>
+          <h2 class="dish-title" id="pairTitle">요리 이름</h2>
+        </div>
+        <ol class="recipe-steps" id="pairRecipe"></ol>
+      </div>
+
+      <button class="reset-btn" id="resetBtn">다시 고르기</button>
     </div>
   </div>
 
   <script>
-    const pokemonData = {
-      INFP: { name: "메타몽", emoji: "🫠", reason: "상상력이 풍부하고 상대방에게 유연하게 맞춰주는 따뜻한 성격입니다.\n어디서나 부드럽게 적응하며 내면의 매력을 발산합니다.", match: "ENFJ" },
-      INFJ: { name: "뮤", emoji: "✨", reason: "신비롭고 깊은 통찰력을 바탕으로 세상을 바라보는 유형입니다.\n보이지 않는 곳에서 주변을 조용하고 따뜻하게 보살펴줍니다.", match: "ENTP" },
-      INTP: { name: "고디모아젤", emoji: "🔮", reason: "지적 호기심이 왕성하고 혼자만의 생각을 파고드는 전문가입니다.\n논리적인 분석력과 독창적인 사고방식을 가지고 있습니다.", match: "ENTJ" },
-      INTJ: { name: "뮤츠", emoji: "🧬", reason: "철저한 계산과 전략으로 목표를 달성하는 완벽주의자입니다.\n냉철한 판단력과 뛰어난 통찰력으로 상황을 주도합니다.", match: "ENFP" },
-      ISTP: { name: "파이리", emoji: "🔥", reason: "상황 대응 능력이 뛰어나고 실용적인 해결책을 찾는 타입입니다.\n조용해 보이지만 필요한 순간엔 엄청난 열정을 발휘합니다.", match: "ESFJ" },
-      ISFP: { name: "잠만보", emoji: "😴", reason: "온화하고 느긋하며 현재의 여유를 즐길 줄 아는 예술가입니다.\n주변 사람들에게 편안한 휴식과 따뜻함을 선사합니다.", match: "ESTJ" },
-      ISFJ: { name: "이상해씨", emoji: "🌱", reason: "성실하고 온화하며 주변을 묵묵히 보살피는 헌신적인 성격입니다.\n책임감이 강해 누구에게나 깊은 신뢰를 줍니다.", match: "ESFP" },
-      ISTJ: { name: "거북왕", emoji: "🐢", reason: "원칙을 지키며 원활하고 확실하게 맡은 바를 해내는 단단한 유형입니다.\n묵묵히 무리를 지키는 든든한 버팀목 역할을 합니다.", match: "ESTP" },
-      ENFP: { name: "피카츄", emoji: "⚡", reason: "톡톡 튀는 에너지를 발산하며 주변을 밝게 만드는 인싸 유형입니다.\n호기심이 많아 언제나 새로운 모험을 찾아 떠납니다.", match: "INTJ" },
-      ENTP: { name: "팬텀", emoji: "👻", reason: "장난기 가득하고 기발한 아이디어가 넘쳐나는 창의력 대장입니다.\n고정관념을 깨뜨리며 사람들에게 신선한 충격을 줍니다.", match: "INFJ" },
-      ENTJ: { name: "리자몽", emoji: "🐉", reason: "강한 리더십과 카리스마로 목표를 향해 돌진하는 대담한 도전자입니다.\n어려운 상황에서도 확실하게 팀을 이끌어 나갑니다.", match: "INTP" },
-      ENFJ: { name: "토게피", emoji: "🐣", reason: "주변에 긍정적인 에너지를 전파하며 타인을 진심으로 보살핍니다.\n함께 성장하는 환경을 만들어 나가는 따뜻한 리더입니다.", match: "INFP" },
-      ESTP: { name: "루카리오", emoji: "🐺", reason: "대담하고 스릴을 즐기며 문제 해결 능력이 매우 뛰어납니다.\n직관적인 순발력과 빠른 행동력으로 목표를 달성합니다.", match: "ISFJ" },
-      ESFP: { name: "푸린", emoji: "🎤", reason: "어디서나 시선을 사로잡는 분위기 메이커이자 사랑둥이입니다.\n사람들과 함께 즐거움을 나누고 무대를 즐길 줄 압니다.", match: "ISTJ" },
-      ESTJ: { name: "괴력몬", emoji: "💪", reason: "체계적이고 추진력이 넘치며 목표를 효율적으로 완성해 냅니다.\n명확한 기준을 바탕으로 단체를 결단력 있게 이끕니다.", match: "ISFP" },
-      ESFJ: { name: "해피너스", emoji: "🌸", reason: "친절하고 다정하며 주변 사람들을 세심하게 챙기는 스타일입니다.\n모두가 화합할 수 있도록 따뜻한 조화로움을 만들어냅니다.", match: "ISFP" }
-    };
-
-    const mbtiList = [
-      "ENFP", "ENTP", "ENFJ", "ENTJ",
-      "ESFP", "ESTP", "ESFJ", "ESTJ",
-      "INFP", "INTP", "INFJ", "INTJ",
-      "ISFP", "ISTP", "ISFJ", "ISTJ"
+    // 16가지 재료 데이터
+    const ingredients = [
+      { id: 'pork', name: '돼지고기', emoji: '🥩' },
+      { id: 'beef', name: '소고기', emoji: '🍖' },
+      { id: 'chicken', name: '닭고기', emoji: '🍗' },
+      { id: 'shrimp', name: '새우', emoji: '🦐' },
+      { id: 'egg', name: '계란', emoji: '🥚' },
+      { id: 'tofu', name: '두부', emoji: '🫘' },
+      { id: 'kimchi', name: '김치', emoji: '🥬' },
+      { id: 'onion', name: '양파', emoji: '🧅' },
+      { id: 'garlic', name: '마늘', emoji: '🧄' },
+      { id: 'mushroom', name: '버섯', emoji: '🍄' },
+      { id: 'cheese', name: '치즈', emoji: '🧀' },
+      { id: 'rice', name: '밥', emoji: '🍚' },
+      { id: 'noodle', name: '면', emoji: '🍜' },
+      { id: 'potato', name: '감자', emoji: '🥔' },
+      { id: 'chili', name: '고추', emoji: '🌶️' },
+      { id: 'tomato', name: '토마토', emoji: '🍅' }
     ];
 
-    const grid = document.getElementById('mbti-grid');
-    mbtiList.forEach(mbti => {
-      const btn = document.createElement('button');
-      btn.className = 'mbti-btn';
-      btn.innerText = mbti;
-      btn.onclick = () => showResult(mbti);
-      grid.appendChild(btn);
+    // 대표 조합 레시피 Database
+    const recipes = [
+      {
+        keys: ['pork', 'kimchi'],
+        main: {
+          name: "돼지김치찌개",
+          emoji: "🥘",
+          recipe: [
+            "돼지고기를 참기름과 마늘에 살짝 볶아 고소한 기름을 냅니다.",
+            "잘 익은 김치를 넣고 함께 볶다가 쌀뜸물을 부어 푹 끓입니다.",
+            "두부와 대파를 넣고 국물이 자작해질 때까지 푹 졸여 완성합니다."
+          ]
+        },
+        pair: {
+          name: "포슬포슬 계란찜",
+          emoji: "🍲",
+          recipe: [
+            "계란에 물과 소금을 넣고 잘 풀어 체에 한 번 거릅니다.",
+            "약불에서 뚝배기에 뚜껑을 덮고 몽글몽글하게 익혀냅니다."
+          ]
+        }
+      },
+      {
+        keys: ['egg', 'rice'],
+        main: {
+          name: "황금 계란볶음밥",
+          emoji: "🍛",
+          recipe: [
+            "달군 팬에 기름을 두르고 파를 볶아 파기름을 만듭니다.",
+            "계란을 풀어 몽글하게 익힌 뒤 밥을 넣고 센 불에 볶습니다.",
+            "굴소스나 간장으로 간을 맞춰 고소하게 완성합니다."
+          ]
+        },
+        pair: {
+          name: "매콤한 떡볶이",
+          emoji: "🍢",
+          recipe: [
+            "고추장, 설탕, 간장 양념을 물에 풀고 끓입니다.",
+            "떡과 어묵을 넣고 국물이 자작해질 때까지 졸입니다."
+          ]
+        }
+      },
+      {
+        keys: ['noodle', 'cheese'],
+        main: {
+          name: "치즈 라면파스타",
+          emoji: "🍝",
+          recipe: [
+            "면을 적당히 삶아낸 뒤 물을 자작하게 남깁니다.",
+            "치즈와 면수를 섞어 부드럽고 꾸덕한 소스를 만듭니다.",
+            "후추를 뿌려 풍미를 살려 그릇에 담아냅니다."
+          ]
+        },
+        pair: {
+          name: "상큼한 토마토 샐러드",
+          emoji: "🥗",
+          recipe: [
+            "토마토를 먹기 좋은 크기로 슬라이스합니다.",
+            "올리브유와 발사믹 식초를 뿌려 가볍게 완성합니다."
+          ]
+        }
+      },
+      {
+        keys: ['beef', 'onion'],
+        main: {
+          name: "소고기 찹스테이크",
+          emoji: "🥩",
+          recipe: [
+            "소고기와 양파를 한 입 크기로 큼직하게 썹니다.",
+            "달군 팬에 소고기를 강불로 빠르게 볶아 육즙을 잡습니다.",
+            "양파와 돈가스 소스를 넣고 센 불에서 감칠맛 나게 볶아냅니다."
+          ]
+        },
+        pair: {
+          name: "매쉬드 포테이토",
+          emoji: "🥔",
+          recipe: [
+            "감자를 삶아 뜨거울 때 버터와 함께 부드럽게 으깹니다.",
+            "소금과 우유로 간을 맞춰 부드럽게 곁들입니다."
+          ]
+        }
+      }
+    ];
+
+    // 기본 레시피 (특정 조합이 없을 때 출력)
+    const fallbackRecipe = {
+      main: {
+        name: "모둠 재료 특제 볶음요리",
+        emoji: "🍳",
+        recipe: [
+          "선택한 재료들을 먹기 좋은 크기로 균일하게 듬성듬성 썹니다.",
+          "팬에 마늘과 기름을 두르고 딱딱한 재료부터 순서대로 볶습니다.",
+          "간장이나 소금으로 간을 하고 마지막에 후추를 뿌려 완성합니다."
+        ]
+      },
+      pair: {
+        name: "시원한 맑은 장국",
+        emoji: "🥣",
+        recipe: [
+          "멸치 다시마 육수를 깔끔하게 우려냅니다.",
+          "소금과 파를 넣고 살짝 끓여 깔끔하게 곁들입니다."
+        ]
+      }
+    };
+
+    let selectedIngredients = [];
+
+    // Elements
+    const gridEl = document.getElementById('ingredientGrid');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const counterEl = document.getElementById('counter');
+    const actionBar = document.getElementById('actionBar');
+    const resultSection = document.getElementById('resultSection');
+
+    // UI Render
+    function init() {
+      gridEl.innerHTML = '';
+      ingredients.forEach(item => {
+        const btn = document.createElement('button');
+        btn.className = 'ingredient-btn';
+        btn.dataset.id = item.id;
+        btn.innerHTML = `
+          <span class="emoji">${item.emoji}</span>
+          <span class="name">${item.name}</span>
+        `;
+        btn.addEventListener('click', () => toggleSelect(item.id, btn));
+        gridEl.appendChild(btn);
+      });
+    }
+
+    // Toggle Select
+    function toggleSelect(id, element) {
+      if (selectedIngredients.includes(id)) {
+        selectedIngredients = selectedIngredients.filter(i => i !== id);
+        element.classList.remove('selected');
+      } else {
+        if (selectedIngredients.length >= 3) {
+          alert("재료는 최대 3개까지만 고를 수 있습니다.");
+          return;
+        }
+        selectedIngredients.push(id);
+        element.classList.add('selected');
+      }
+
+      updateUI();
+    }
+
+    function updateUI() {
+      const count = selectedIngredients.length;
+      counterEl.textContent = `선택한 재료: ${count}개 (2~3개 선택 가능)`;
+
+      if (count >= 2 && count <= 3) {
+        submitBtn.disabled = false;
+      } else {
+        submitBtn.disabled = true;
+      }
+    }
+
+    // Find Recipe
+    function findRecipe() {
+      const matched = recipes.find(r => 
+        r.keys.every(k => selectedIngredients.includes(k))
+      );
+      return matched || fallbackRecipe;
+    }
+
+    // Show Result
+    submitBtn.addEventListener('click', () => {
+      const dish = findRecipe();
+
+      // Set Main Dish
+      document.getElementById('mainEmoji').textContent = dish.main.emoji;
+      document.getElementById('mainTitle').textContent = dish.main.name;
+      renderSteps('mainRecipe', dish.main.recipe);
+
+      // Set Pair Dish
+      document.getElementById('pairEmoji').textContent = dish.pair.emoji;
+      document.getElementById('pairTitle').textContent = dish.pair.name;
+      renderSteps('pairRecipe', dish.pair.recipe);
+
+      // Hide Grid, Show Result
+      gridEl.style.display = 'none';
+      actionBar.style.display = 'none';
+      resultSection.style.display = 'flex';
+      counterEl.style.display = 'none';
     });
 
-    function showResult(mbti) {
-      const data = pokemonData[mbti];
-      
-      document.getElementById('res-mbti').innerText = mbti;
-      document.getElementById('res-emoji').innerText = data.emoji;
-      document.getElementById('res-name').innerText = data.name;
-      document.getElementById('res-reason').innerText = data.reason;
-      document.getElementById('res-match').innerText = data.match;
-
-      document.getElementById('select-screen').style.display = 'none';
-      document.getElementById('result-screen').style.display = 'block';
+    function renderSteps(elementId, steps) {
+      const container = document.getElementById(elementId);
+      container.innerHTML = '';
+      steps.forEach(step => {
+        const li = document.createElement('li');
+        li.textContent = step;
+        container.appendChild(li);
+      });
     }
 
-    function resetPage() {
-      document.getElementById('result-screen').style.display = 'none';
-      document.getElementById('select-screen').style.display = 'block';
-    }
+    // Reset
+    resetBtn.addEventListener('click', () => {
+      selectedIngredients = [];
+      const btns = document.querySelectorAll('.ingredient-btn');
+      btns.forEach(b => b.classList.remove('selected'));
+
+      updateUI();
+
+      gridEl.style.display = 'grid';
+      actionBar.style.display = 'flex';
+      resultSection.style.display = 'none';
+      counterEl.style.display = 'block';
+    });
+
+    // Start App
+    init();
   </script>
 </body>
 </html>
